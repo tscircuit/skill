@@ -55,6 +55,8 @@ For assembly drawing sheets and exploded views, read [Assembly drawings](./ASSEM
 - For pre-generated fanout routes, use `<fanout pcbTracePaths={savedPaths}>` (or `<breakout>`). Read [Saved fanout trace paths](./SAVED_FANOUT_PATHS.md) for JSON imports, local coordinates, complete coverage, and via endpoints with `allowViaInPad`.
 - Use `<board routeRemaining={false}>` to skip implicit routing of remaining connections while keeping explicit routing phases and breakouts. Unrouted connections still produce DRC errors; `true` or omission keeps normal remaining routing. Nested subcircuits inherit the setting.
 - Use `<trace />` for connectivity; prefer net connections (`net.GND`, `net.VCC`, etc.) for power/ground.
+- Treat routing and copper-pour generation as separate steps. `automaticPoursEnabled` adds implicit pours after routing for nets marked or recognized as power or ground, and is skipped when PCB routing is disabled. It does not suppress power-net traces, reserve a layer, or make package pins terminate on a plane.
+- For dense packages with dedicated power planes, use `<autoroutingphase autorouter="fanout" />` with `fanoutPourNetMap` and explicit `<copperpour />` elements.
 
 5) Build and iterate
 - Add globs such as `debug/**` to `ignoredFiles` in `tscircuit.config.json` to keep AI-generated debugging files out of `tsci push` uploads.
@@ -73,6 +75,7 @@ For assembly drawing sheets and exploded views, read [Assembly drawings](./ASSEM
   and inspect `placement-unrouted.png` plus each cumulative
   `phase-N-routed.png`. Add `--autorouter-dump-srj all` when the
   SimpleRouteJson input and output for every stage is also needed.
+- Before interpreting a routing experiment, confirm the changed option appears in the effective routing input or diagnostics. If two configurations produce byte-identical output, check for an ignored property or cached result before drawing a physical-layout conclusion.
 - After routing, run `tsci check shorts [file]` to detect unintended shorts between separate PCB copper groups. Omit `[file]` to use the project entrypoint; a prebuilt `*.circuit.json` file is also accepted.
 - A detected short makes `tsci check shorts` exit nonzero. Inspect `checks/check-shorts/bitmap.png` and `checks/check-shorts/pcb.svg`, fix the implicated copper, then rerun the check. Do not dismiss this failure as a generic DRC warning.
 - After routing, run `tsci check pcb-style [file]` for long odd-angle runs and unnecessary stair stepping. Use the default rules, inspect the counted overview in `checks/check-pcb-style/pcb.svg`, and fix the routing; subdividing trace points does not resolve a style issue. To fix a flagged trace, change the placement of the parts it joins or route that one trace by hand with `pcbPath`; read [Manual routing with `pcbPath`](./elements/trace.md#manual-routing-with-pcbpath) for its coordinate frame first.
