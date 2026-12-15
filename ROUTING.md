@@ -1,11 +1,12 @@
 # Recovering from incomplete routing
 
-Run `tsci build [file] --autorouter-debug` on the board TSX. Omitting `autorouter` uses the platform default. Where supported, `autorouter="krt"` selects KiCad Routing Tools through the same board API.
+Run `tsci build [file] --autorouter-debug` on the board TSX and read the first routing error.
 
 ## Find the first failure
 
 - **Routing skipped** — Fix placement or trace-length errors first. If preflight skipped more than 50 remaining connections, split them into smaller phases.
-- **A phase failed** — Compare `dist/autorouter-debug/placement-unrouted.png` with the successive `phase-N-routed.png` images. Make space near blocked pads or route the difficult connection first.
+- **A phase threw an exception** — Rerun with `--autorouter-dump-srj failed` to capture its input and error. Check the reported cause before changing the layout.
+- **A connection is blocked** — Compare `dist/autorouter-debug/placement-unrouted.png` with the completed `phase-N-routed.png` images. Check clearance around pads and keepouts. If other routes block the connection, route it first.
 - **A connection is missing** — Check for `routeRemaining={false}` or an omitted phase assignment. Give the connection a phase or [route that trace by hand with `pcbPath`](./elements/trace.md#manual-routing-with-pcbpath).
 - **An existing route violates clearance** — Adjust its manual path or use a later phase such as `<autoroutingphase phaseIndex={1} reroute connection="R1.pin2" />` for a connection routed in phase 0. `reroute` only works on existing routes.
 
