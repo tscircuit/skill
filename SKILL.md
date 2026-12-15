@@ -53,7 +53,7 @@ For assembly drawing sheets and exploded views, read [Assembly drawings](./ASSEM
 - For fixed-layer bus interconnects, use `<autoroutingphase autorouter="bus_lanes" connections={[...]} />`. Read [Bus-lanes routing](./BUS_LANES.md) for endpoint selectors, fanout handoffs, length matching, and unsupported cases. Keep width and skew settings on `<bus />`; preserve the phase output for later global routing.
 - Use `<fanout autorouter="dogbone" fanoutRoutingLayers={["inner2"]}>` for local BGA pad-to-via escapes, including connected VCC/GND pads. [Details](https://docs.tscircuit.com/elements/fanout#local-dogbones).
 - For pre-generated fanout routes, use `<fanout pcbTracePaths={savedPaths}>` (or `<breakout>`). Read [Saved fanout trace paths](./SAVED_FANOUT_PATHS.md) for JSON imports, local coordinates, complete coverage, and via endpoints with `allowViaInPad`.
-- Use `<board routeRemaining={false}>` to skip implicit routing of remaining connections while keeping explicit routing phases and breakouts. Unrouted connections still produce DRC errors; `true` or omission keeps normal remaining routing. Nested subcircuits inherit the setting.
+- Use `<board routeRemaining={false}>` to run only explicit phases and breakouts. Unrouted connections still produce DRC errors. With the default preflight policy, omitting `routeRemaining` skips the implicit phase above 50 remaining connections. Set it to `true` to opt in. Nested subcircuits inherit the setting.
 - Use `<trace />` for connectivity; prefer net connections (`net.GND`, `net.VCC`, etc.) for power/ground.
 
 5) Build and iterate
@@ -78,7 +78,7 @@ For assembly drawing sheets and exploded views, read [Assembly drawings](./ASSEM
 - After routing, run `tsci check pcb-style [file]` for long odd-angle runs and unnecessary stair stepping. Use the default rules, inspect the counted overview in `checks/check-pcb-style/pcb.svg`, and fix the routing; subdividing trace points does not resolve a style issue. To fix a flagged trace, change the placement of the parts it joins or route that one trace by hand with `pcbPath`; read [Manual routing with `pcbPath`](./elements/trace.md#manual-routing-with-pcbpath) for its coordinate frame first.
 - The default shorts check analyzes Gerber-derived copper on all available copper layers. Use `--mode pcb` for PCB geometry, `--layer top` or `--layer bottom` to narrow the scope, and `--pixels-per-mm <number>` only when a different bitmap resolution is needed.
 - DRC (Design Rule Check) errors can often be ignored during development—focus on getting the circuit correct first.
-- If routing struggles, reduce density, use `<group />` for sub-layouts, or change autorouter settings.
+- If routing fails or leaves connections open, read [Recovering from incomplete routing](./ROUTING.md) for ordered phases, saved routes, and targeted manual fixes.
 - Use `tsci dev` only when you need interactive visual feedback (not typical for AI-driven iteration).
 
 6) Validate and export
