@@ -195,6 +195,18 @@ Notes
 - `*.circuit.tsx` files are built automatically.
 - Outputs go to `dist/`.
 
+Reading diagnostics without flooding context
+- `tsci build` prints at most 10 lines per error or warning type, then `… N more <type> not shown` and a count per type. Read that summary first instead of re-listing everything.
+- `tsci build` also writes every error (not warnings) to `dist/<entry>/errors.json`. A build without errors removes the file.
+- When the build reports "Autorouting was skipped because N PCB placement errors were found", the `pcb_port_not_connected_error` and `pcb_trace_missing_error` entries that follow are a consequence: the router never ran. Fix the named placement errors and rebuild.
+- For detail, group the diagnostics in `dist/<entry>/circuit.json` by type and print a few of each, instead of printing every element:
+  ```bash
+  jq -r '[.[] | select(.type | test("_(error|warning)$"))] | group_by(.type)[]
+    | "\(length)x \(.[0].type)", (.[:3][] | "  " + ((.message // "") | .[0:160]))' \
+    dist/index/circuit.json
+  ```
+- `tsci check [file]` and `tsci check placement [file]` are not capped and can print thousands of lines on a board with many overlaps. Use the summary at the top of `tsci check placement` (placement summary, worst issues, likely bad clusters) and pipe the rest through `head`.
+
 Useful flags
 - `--all-images` (emit PCB/schematic/3D renders into `dist/`)
 
