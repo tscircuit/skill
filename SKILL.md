@@ -67,6 +67,7 @@ For assembly drawing sheets and exploded views, read [Assembly drawings](./ASSEM
 - Run `tsci check routing-difficulty` after placement to identify potential areas of congestion.
 - Run `tsci check placement` and clear its errors before `tsci build`. A footprint or courtyard overlap makes the build skip autorouting for the whole board ("Autorouting was skipped because N PCB placement errors were found"), so a build with placement errors tells you nothing about routing.
 - Run `tsci build` to compile and validate the circuit.
+- Diagnostics can run to thousands of lines: `tsci build` prints 10 per type and writes all errors to `dist/<entry>/errors.json`, but `tsci check` and `tsci check placement` print every one. Before printing more, read "Reading diagnostics without flooding context" in [CLI.md](./CLI.md).
 - "Autorouting was skipped because the 1mm maximum length ..." comes from a capacitor wired between a chip power pin and ground. See the [`<capacitor />` reference](./elements/capacitor.md#automatic-1-mm-trace-limit) for the ways to lift it.
 - When routing looks suspicious, run
   `tsci build [file] --autorouter-debug --autorouter-debug-dir dist/autorouter-debug`
