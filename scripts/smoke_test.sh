@@ -11,17 +11,20 @@ fi
 
 TARGET="${1:-.}"
 
-# Determine starting directory
+# Determine starting directory (resolve to absolute path so parent walk works on relative paths)
 if [[ -f "$TARGET" ]]; then
   TARGET_DIR="$(dirname "$TARGET")"
-else
+elif [[ -d "$TARGET" ]]; then
   TARGET_DIR="$TARGET"
+else
+  echo "Error: Target path does not exist: ${TARGET}" >&2
+  exit 1
 fi
 
 # Walk up to find a tscircuit project (has tscircuit.config.json or tscircuit in package.json)
-PROJECT_ROOT="$TARGET_DIR"
+PROJECT_ROOT="$(cd "$TARGET_DIR" && pwd)"
 FOUND_PROJECT=false
-while [[ "$PROJECT_ROOT" != "/" ]]; do
+while true; do
   if [[ -f "$PROJECT_ROOT/tscircuit.config.json" ]]; then
     FOUND_PROJECT=true
     break
@@ -32,7 +35,11 @@ while [[ "$PROJECT_ROOT" != "/" ]]; do
       break
     fi
   fi
-  PROJECT_ROOT="$(dirname "$PROJECT_ROOT")"
+  PARENT_DIR="$(dirname "$PROJECT_ROOT")"
+  if [[ "$PARENT_DIR" == "$PROJECT_ROOT" ]]; then
+    break
+  fi
+  PROJECT_ROOT="$PARENT_DIR"
 done
 
 if [[ "$FOUND_PROJECT" != "true" ]]; then
