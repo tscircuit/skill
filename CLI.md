@@ -40,8 +40,10 @@ With no source flag, every source is searched and the command waits for all of
 them. One slow provider holds up the whole result and ends as a line such as
 `Failed to search mouser: The operation timed out.` Pass the flag for the
 source you need: `--jlcpcb` alone returns the `C` number that `tsci import`
-takes. Source flags can be combined to search more than one provider in a
-single command. `TSCIRCUIT_DEFAULT_SEARCH_SOURCES=jlcpcb,kicad` sets which
+takes. `--ti --jlcpcb` also shows the `C` number and JLC stock of each TI
+result that JLCPCB stocks. `stock: unknown` means JLCPCB stock has not been
+checked recently, not that the part is out of stock. Source flags can be
+combined to search more than one provider in a single command. `TSCIRCUIT_DEFAULT_SEARCH_SOURCES=jlcpcb,kicad` sets which
 sources a flagless search covers.
 
 Examples:
@@ -52,6 +54,10 @@ tsci search --jlcpcb "ATmega328"
 
 # Search JLCPCB by part number
 tsci search --jlcpcb "C14877"
+
+# Search TI parts by function, with their JLCPCB part numbers
+tsci search --ti --jlcpcb "CAN transceiver"
+# Output: TCAN1042VDRQ1 (C485806) - ... (TI stock: 343,691, JLC stock: 17,152)
 
 # Search JLCPCB for Micro-USB connectors
 tsci search --jlcpcb "micro usb connector"

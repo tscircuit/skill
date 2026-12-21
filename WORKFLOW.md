@@ -15,6 +15,7 @@
 
 - Use `tsci search` to find:
   - JLCPCB components: `tsci search --jlcpcb "STM32F4"`
+  - TI parts stocked at JLCPCB: `tsci search --ti --jlcpcb "CAN transceiver"`
   - DigiKey inventory: `tsci search --digikey "STM32F4"`
   - Mouser inventory: `tsci search --mouser "STM32F4"`
   - KiCad footprints: `tsci search --kicad "SOIC8"`
