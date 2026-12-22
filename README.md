@@ -14,7 +14,7 @@ The canonical entrypoint is `SKILL.md`.
 - `CLI.md` – tsci CLI command reference
 - `SYNTAX.md` – tscircuit JSX syntax primer
 - `WORKFLOW.md` – Recommended development workflow
-- `BUS_LANES.md` – Fixed-layer bus phases, fanout handoffs, and length matching
+- `BUS_LANES.md` – Parallel bus setup, fanouts, and the handoff to the board autorouter
 - `SCHEMATIC_PLACEMENT.md` – Schematic box sizing rules and the schematic-placement check
 - `CHECKLIST.md` – Pre-export/pre-fab checklist
 - `templates/` – Reference TSX examples (copy into your project)

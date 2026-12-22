@@ -1,60 +1,79 @@
-# Route bus lanes without layer changes
+# Route buses with Bus Lanes
 
-Use `autorouter="bus_lanes"` on `<autoroutingphase />` to route selected bus
-connections on a fixed layer. Select connections by a port at either endpoint;
-`connections` chooses existing connections and does not create electrical traces.
-Use `<trace />` or component connections to declare connectivity.
+Use Bus Lanes for a group of signals that should follow the same PCB corridor,
+such as a parallel memory data byte or an RGB display data bus. If ordinary
+routing leaves a cluster of signals blocked, check the schematic or netlist for
+a shared interface. For example, `D0`–`D7` between a controller and its memory
+are a candidate. Confirm which pins belong to the group and their bit order
+against the pinouts. Check the actual functions of numbered GPIOs before
+grouping them.
+
+## Declare the bus and route it first
+
+1. Name each existing `<trace />` and list the member names in
+   `connections` on `<bus />`. Keep the pin-to-pin connections from the
+   schematic.
+2. Assign the bus to a phase with `routingPhaseIndex`. Use the same
+   `phaseIndex` on an `<autoroutingphase autorouter="bus_lanes" />`.
+3. Leave the other connections unassigned to that phase. The board autorouter
+   handles them afterward with the completed bus copper held fixed.
 
 ```tsx
 export default () => (
-  <board width={14} height={10}>
-    <resistor name="A0" resistance="1k" footprint="0402" pcbX={-4} pcbY={-2} />
-    <resistor name="B0" resistance="1k" footprint="0402" pcbX={4} pcbY={-2} />
-    <resistor name="A1" resistance="1k" footprint="0402" pcbX={-4} pcbY={2} />
-    <resistor name="B1" resistance="1k" footprint="0402" pcbX={3} pcbY={2} />
-    <trace name="DATA0" from=".A0 > .pin2" to=".B0 > .pin1" />
-    <trace name="DATA1" from=".A1 > .pin2" to=".B1 > .pin1" />
-    <autoroutingphase
-      name="DATA_LANES"
-      phaseIndex={0}
-      autorouter="bus_lanes"
-      connections={["A0.pin2", "A1.pin2"]}
+  <board width={24} height={14}>
+    <chip
+      name="U1"
+      footprint="soic8"
+      pcbX={-7}
+      pinLabels={{ pin5: "D0", pin6: "D1", pin7: "EN" }}
     />
-    <bus
-      name="DATA"
-      connections={["DATA0", "DATA1"]}
-      maxLengthSkew="0.05mm"
-      pcbTraceWidth="0.15mm"
+    <chip
+      name="U2"
+      footprint="soic8"
+      pcbX={7}
+      pinLabels={{ pin4: "D0", pin3: "D1", pin2: "EN" }}
     />
-    <pcbnotetext
-      pcbX={0}
-      pcbY={-3.5}
-      fontSize={0.3}
-      text="A1-B1 gains a meander: both top routes match within 0.05mm, no vias."
-    />
+
+    <trace name="DATA0" from="U1.D0" to="U2.D0" />
+    <trace name="DATA1" from="U1.D1" to="U2.D1" />
+    <trace name="ENABLE" from="U1.EN" to="U2.EN" />
+
+    <autoroutingphase phaseIndex={0} autorouter="bus_lanes" />
+    <bus name="DATA" connections={["DATA0", "DATA1"]} routingPhaseIndex={0} />
   </board>
 )
 ```
 
-The shorter A1–B1 span receives a meander to match A0–B0. The existing `<bus />`
-props supply the width and length-skew tolerance. The object form
-`autorouter={{ preset: "bus_lanes" }}` is also supported.
+Bus Lanes routes `DATA0` and `DATA1`. The next pass routes `ENABLE`. The
+default preflight skips the implicit remaining phase when more than 50
+connections remain. Set `routeRemaining={true}` to run it in that case. Set
+`routeRemaining={false}` while inspecting just the explicit phases, and expect
+unrouted connections until you enable the remaining pass.
 
-For saved routes, see [Saved fanout trace paths](./SAVED_FANOUT_PATHS.md).
+A phase can also select existing connections through its own `connections`
+prop using a port at either endpoint, such as `"U1.D0"`. See the
+[autorouting phase reference](https://docs.tscircuit.com/elements/autoroutingphase#route-specific-connections-first)
+for selector syntax.
 
-For controller-to-RAM routing, first create two non-overlapping fanouts with
-space between their exits. Corresponding exits must share a routing layer, and
-their winding order must permit a crossing-free connection. The bus-lanes phase
-preserves the exact fanout copper and routes the gaps between exits. Later global
-routing receives the completed bus traces as fixed copper; unassigned connections
-route afterward.
+## Layers, fanouts, and constraints
 
-The router adds no vias. Incompatible exit layers or an unsatisfiable planar
-route produce a routing error, with no fallback to a multilayer router. Fix the
-fanout layers, winding order, placement, or available routing space before retrying.
+- Use `pcbAllowedLayers` on `<bus />` when the design constrains the signal
+  layer. Unrouted component pads can receive local dogbones to reach an allowed
+  layer. Saved fanout copper stays fixed. Give corresponding fanout exits a
+  shared routing layer and an order that allows a crossing-free route.
+  [Saved fanout trace paths](./SAVED_FANOUT_PATHS.md)
+- Set `pcbTraceWidth` and `maxLengthSkew` on `<bus />` when the interface
+  specifies them. Declare coupled traces with `<differentialpair />` and set
+  their `pcbTraceGap` and `maxLengthSkew` as required.
+  [Bus props](https://docs.tscircuit.com/elements/bus)
 
-Length matching includes the planar lengths of prior fanout traces and the new
-bus routes. Via depth and package delay are not included. Coupled differential-pair
-constraints are not currently supported by this solver. Check final connectivity,
-clearances, and end-to-end skew; a successful solve is not complete DDR timing
-verification.
+## Check the handoff
+
+Use `tsci build [file] --autorouter-debug` to compare the bus phase and
+the completed PCB. If the bus phase fails, check the endpoint order, exit
+layers, and routing space. If the later pass fails, look for fixed bus copper
+blocking access to other pads. Adjust placement or fanout to leave room and
+rebuild. Check connectivity, clearance, shorts, and length skew before export.
+Validate timing and impedance separately for high-speed interfaces.
+
+[Walkthrough with both PCB previews and TSX](https://docs.tscircuit.com/guides/tscircuit-essentials/routing-buses)
