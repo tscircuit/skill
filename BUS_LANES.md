@@ -18,6 +18,8 @@ grouping them.
 3. Leave the other connections unassigned to that phase. The board autorouter
    handles them afterward with the completed bus copper held fixed.
 
+This routing example uses two generic SOIC footprints.
+
 ```tsx
 export default () => (
   <board width={24} height={14}>
