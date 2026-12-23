@@ -86,6 +86,7 @@ For assembly drawing sheets and exploded views, read [Assembly drawings](./ASSEM
 - Run `tsci check shorts` after routing and before sharing, publishing, or producing fabrication outputs. Resolve every reported short before proceeding.
 - Run `tsci check pcb-style` and review the highlighted routing issues before sharing or exporting. See `CLI.md` for the check commands and output options.
 - Run `tsci build` (and optionally `tsci snapshot`) before sharing/publishing.
+- To let the user explore the results interactively, prefer `tsci build --site`, which generates a static site in `dist/`.
 - Use `tsci export` for SVG/netlist/DSN/3D/library outputs.
 - For manufacturing, obtain fabrication outputs (Gerbers/BOM/PnP) from the export UI after `tsci dev`.
 
