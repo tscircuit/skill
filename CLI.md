@@ -249,6 +249,11 @@ tsci snapshot --test
 - `tsci push` (publish package)
 - `tsci auth print-token`
 
+10) Simulate circuits
+- Run `tsci simulate <file>` for an analog SPICE experiment or a PCB channel experiment. Keep these experiment types in separate input files and install ngspice.
+- For a file with several independent PCB channel experiments, run `tsci simulate board.circuit.tsx --workers 2` to cap concurrency at two jobs. Keep coupled channels in one experiment. Each experiment writes its own `channelSimulations/<id>/capture.json` in the results directory.
+- See the [signal integrity simulation guide](https://docs.tscircuit.com/guides/signal-integrity-simulation) for a routed board and IBIS model example.
+
 Guidance
 - Prefer `tsci --help` and `tsci <cmd> --help` when unsure about flags.
 - Avoid `tsci push` unless the user explicitly asks to publish.
